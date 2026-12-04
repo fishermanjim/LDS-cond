@@ -10,7 +10,7 @@
   --bg:#f0f2f5;--card:#ffffff;--text:#1a1a2e;--text-muted:#888;--text-hint:#bbb;
   --border:#e8eaed;--metric-bg:#f7f8fa;--nav-bg:#f0f2f5;--nav-hover:#e0e3e8;
   --accent:#6c5ce7;--accent-light:#ede9ff;--accent-text:#6c5ce7;
-  --rd-color:#74b9ff;--ar-color:#00b894;
+  --rd-color:#74b9ff;--ar-color:#00b894;--ex-color:#8e44ad;--ex-bg:#f3e8fa;
   --al-color:#c0614a;--al-bg:#fdf0ed;--al-dot:#c0614a;
   --dl-color:#e8a0b4;--dl-bg:#fdf0f4;
   --shadow:0 2px 12px rgba(0,0,0,0.08);
@@ -20,7 +20,7 @@
   --bg:#0f0f17;--card:#1a1a2a;--text:#e8e8f0;--text-muted:#888;--text-hint:#555;
   --border:#2a2a3a;--metric-bg:#22223a;--nav-bg:#22223a;--nav-hover:#2e2e48;
   --accent:#a29bfe;--accent-light:#2d2a4a;--accent-text:#a29bfe;
-  --rd-color:#74b9ff;--ar-color:#55efc4;
+  --rd-color:#74b9ff;--ar-color:#55efc4;--ex-color:#c39bd3;--ex-bg:#2a1a33;
   --al-color:#e07060;--al-bg:#2a1510;--al-dot:#e07060;
   --dl-color:#f4a0b8;--dl-bg:#2a1520;
   --shadow:0 2px 16px rgba(0,0,0,0.4);
@@ -48,6 +48,9 @@ h1{font-size:20px;font-weight:600;color:var(--text);letter-spacing:-0.3px;}
 .toggle-slider::before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform 0.2s;}
 .toggle-switch input:checked+.toggle-slider{background:var(--accent);}
 .toggle-switch input:checked+.toggle-slider::before{transform:translateX(18px);}
+.pt-rows{display:none;flex-direction:column;gap:10px;}
+.pt-rows.visible{display:flex;}
+.pt-info-btn{background:none;border:none;color:var(--accent-text);font-size:12px;text-align:left;padding:0;cursor:pointer;text-decoration:underline;}
 .perm-rows{display:none;flex-direction:column;gap:10px;}
 .perm-rows.visible{display:flex;}
 .perm-line-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
@@ -67,6 +70,12 @@ h1{font-size:20px;font-weight:600;color:var(--text);letter-spacing:-0.3px;}
 .day-cell.selected{background:var(--accent)!important;color:#fff!important;font-weight:600;}
 .day-cell.today-cell:not(.selected)::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--accent);}
 .day-cell.is-rd:not(.selected):not(.out-range){color:var(--rd-color);}
+.day-cell.is-extra-open:not(.out-range):not(.selected){color:var(--ex-color);box-shadow:inset 0 0 0 1.5px var(--ex-color);font-weight:600;}
+.badge.ex-open{background:transparent;color:var(--ex-color);border:1px dashed var(--ex-color);}
+.action-btn.active-ex{background:var(--ex-bg);border-color:var(--ex-color);color:var(--ex-color);}
+.skipped-note{font-size:13px;color:var(--text-muted);margin-top:8px;}
+.day-cell.is-extra:not(.out-range){background:var(--ex-bg);color:var(--ex-color);font-weight:600;}
+.badge.ex{background:var(--ex-bg);color:var(--ex-color);border:1px solid var(--ex-color);}
 .day-cell.is-ar:not(.selected):not(.out-range){color:var(--ar-color);}
 .day-cell.is-al{box-shadow:inset 0 0 0 2px var(--al-dot);}
 .day-cell.is-dl{box-shadow:inset 0 0 0 2px var(--dl-color);}
@@ -182,6 +191,23 @@ h1{font-size:20px;font-weight:600;color:var(--text);letter-spacing:-0.3px;}
         <span class="toggle-slider"></span>
       </label>
     </div>
+    <div class="toggle-row" id="pt-toggle-row">
+      <span class="toggle-label">Part time (alternate weeks)</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="pt-toggle">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <div class="pt-rows" id="pt-rows">
+      <div class="sel-row">
+        <label for="pt-type-sel">Working:</label>
+        <select id="pt-type-sel">
+          <option value="early">Early weeks</option>
+          <option value="late">Late weeks</option>
+        </select>
+      </div>
+      <button class="pt-info-btn" id="pt-info-btn" type="button">How do Sundays work?</button>
+    </div>
     <p class="save-hint">Your selections are saved automatically</p>
   </div>
 
@@ -236,6 +262,17 @@ h1{font-size:20px;font-weight:600;color:var(--text);letter-spacing:-0.3px;}
     <h3>Daily Leave</h3>
     <p>Use the Mark as Daily Leave button to record a daily leave request on a specific date. Enter your position in the queue (e.g. 12th STT) when prompted. Daily leave shows as a purple border on the calendar and is also saved on this device only.</p>
     <button class="modal-close primary" id="help-close">Got it</button>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="pt-modal">
+  <div class="modal">
+    <h2>Part time Sundays</h2>
+    <p>With part time on, only your own weeks show as working days. Every other week shows as a rest day, apart from Sundays.</p>
+    <p>Every Sunday you are not rostered for is shown in purple with an outline, along with the job that is on it, so you can see what is available.</p>
+    <p>Tap a purple Sunday and press <strong>I'm working this Sunday</strong> to confirm it. It then shows as a filled purple day. Press <strong>I'm not working this Sunday</strong> and it becomes a rest day, with a note of the job that was on it. Press the same button again to undo.</p>
+    <p>Sundays you have not answered yet are left out of calendar exports. Your choices are saved on this device only.</p>
+    <button class="modal-close primary" id="pt-close">Got it</button>
   </div>
 </div>
 
@@ -357,11 +394,26 @@ function getShiftPerm(dateKey,linkName,lineA,lineB){
   return getShift(dateKey,linkName,useA?lineA:lineB);
 }
 
+function getPtSun(){try{return JSON.parse(localStorage.getItem('ptSundays')||'{}');}catch(e){return{};}}
+function setPtSun(k,v){const o=getPtSun();if(v)o[k]=v;else delete o[k];localStorage.setItem('ptSundays',JSON.stringify(o));}
+function choosePtSun(v){const cur=getPtSun()[selectedKey];setPtSun(selectedKey,cur===v?null:v);renderCalendar();renderResult();}
+
 function getActiveShift(dateKey){
   const permOn=document.getElementById('perm-toggle').checked;
   const link=linkSel.value;
   if(permOn){const la=parseInt(document.getElementById('line-a-sel').value);const lb=parseInt(document.getElementById('line-b-sel').value);return getShiftPerm(dateKey,link,la,lb);}
-  return getShift(dateKey,link,parseInt(lineSel.value));
+  const line=parseInt(lineSel.value);
+  const shift=getShift(dateKey,link,line);
+  if(!shift||!document.getElementById('pt-toggle').checked)return shift;
+  const wk=getWkNum(dateKey,link,line);
+  const mine=document.getElementById('pt-type-sel').value==='early'?wk%2===0:wk%2===1;
+  if(mine)return shift;
+  if(parseD(dateKey).getDay()===0&&shift.type==='SHIFT'){
+    const c=getPtSun()[dateKey];
+    if(c==='no')return{type:'RD',skipped:shift};
+    return Object.assign({},shift,{extra:true,pending:c!=='yes'});
+  }
+  return{type:'RD'};
 }
 
 function getActiveWkNum(dateKey){
@@ -411,6 +463,7 @@ function renderCalendar(){
     if(!shift)cls+=' out-range';
     else if(shift.type==='RD')cls+=' is-rd';
     else if(shift.type==='SHIFT'&&shift.turn==='A/R')cls+=' is-ar';
+    if(shift&&shift.extra)cls+=shift.pending?' is-extra-open':' is-extra';
     if(k===selectedKey)cls+=' selected';
     if(k===todayKey)cls+=' today-cell';
     if(isAL(k))cls+=' is-al';
@@ -450,12 +503,14 @@ function renderResult(){
   const alActive=isAL(selectedKey);
   const dlInfo=getDLInfo(selectedKey);
 
-  if(shift.type==='RD')mainHTML=`<div class="type-block rd">Rest day</div>`;
+  if(shift.type==='RD')mainHTML=`<div class="type-block rd">Rest day</div>`+(shift.skipped?`<p class="skipped-note">Job on this day: ${shift.skipped.turn} (${shift.skipped.start} - ${shift.skipped.end}, ${shift.skipped.length})</p>`:'');
   else if(shift.type==='EARLY')mainHTML=`<div class="type-block">Early shift</div><p class="timetable-note">Detailed job information is not available beyond 15th May 2027.</p>`;
   else if(shift.type==='LATE')mainHTML=`<div class="type-block">Late shift</div><p class="timetable-note">Detailed job information is not available beyond 15th May 2027.</p>`;
   else{const tc=shift.turn==='A/R'?' style="color:var(--ar-color)"':'';mainHTML=`<div class="metrics"><div class="metric"><p class="metric-label">Start</p><p class="metric-value">${shift.start}</p></div><div class="metric"><p class="metric-label">Finish</p><p class="metric-value">${shift.end}</p></div><div class="metric"><p class="metric-label">Turn</p><p class="metric-value${shift.turn&&shift.turn.length>8?' small':''}"${tc}>${shift.turn}</p></div><div class="metric"><p class="metric-label">Length</p><p class="metric-value">${shift.length}</p></div></div>`;}
 
   const badges=[];
+  if(shift.extra)badges.push(shift.pending?'<span class="badge ex-open">Extra Sunday - not confirmed</span>':'<span class="badge ex">Extra Sunday - working</span>');
+  else if(shift.skipped)badges.push('<span class="badge ex-open">Sunday - not working</span>');
   if(PAYDAYS.has(selectedKey))badges.push('<span class="badge payday">&#x1F4B7; Payday</span>');
   if(alActive)badges.push('<span class="badge al">Annual Leave</span>');
   if(dlInfo)badges.push(`<span class="badge dl">Daily Leave - ${dlInfo}</span>`);
@@ -468,10 +523,12 @@ function renderResult(){
   const dlBtnText=dlInfo?'Remove Daily Leave':'Mark as Daily Leave';
   const dlBtnClass=dlInfo?'action-btn active-dl':'action-btn';
 
+  const ptCh=getPtSun()[selectedKey];
+  const exBtns=(shift.extra||shift.skipped)?`<button class="action-btn${ptCh==='yes'?' active-ex':''}" onclick="choosePtSun('yes')">I'm working this Sunday</button><button class="action-btn${ptCh==='no'?' active-ex':''}" onclick="choosePtSun('no')">I'm not working this Sunday</button>`:'';
   const dlWarn=alActive&&dlInfo?`<p style="font-size:12px;color:var(--text-muted);margin-top:6px;font-style:italic;">You have daily leave booked on this date during a week of annual leave.</p>`:'';
   const dlInputHTML=`<div class="dl-input-row hidden" id="dl-input-row"><input type="number" id="dl-position" min="1" max="99" placeholder="Pos"><select id="dl-type"><option value="STT">STT</option><option value="Confirmed">Confirmed</option></select><button onclick="saveDL()">Save</button></div>`;
 
-  rc.innerHTML=`<div class="result-date-title">${dayName}, ${dispDate}<span class="wk-badge">Week ${wkNum}</span></div>${mainHTML}${badgesHTML}${specialHTML}${dlWarn}<div class="adj-section">${adjHTML('Day before',prevKey)}${adjHTML('Day after',nextKey)}</div><div class="action-btns"><button class="${alBtnClass}" id="al-btn" onclick="handleAL()">${alBtnText}</button><button class="${dlBtnClass}" id="dl-btn" onclick="handleDL()">${dlBtnText}</button>${dlInputHTML}</div>`;
+  rc.innerHTML=`<div class="result-date-title">${dayName}, ${dispDate}<span class="wk-badge">Week ${wkNum}</span></div>${mainHTML}${badgesHTML}${specialHTML}${dlWarn}<div class="adj-section">${adjHTML('Day before',prevKey)}${adjHTML('Day after',nextKey)}</div><div class="action-btns"><button class="${alBtnClass}" id="al-btn" onclick="handleAL()">${alBtnText}</button><button class="${dlBtnClass}" id="dl-btn" onclick="handleDL()">${dlBtnText}</button>${dlInputHTML}${exBtns}</div>`;
 }
 
 function handleAL(){
@@ -507,7 +564,7 @@ document.getElementById('next-btn').addEventListener('click',()=>{viewMonth++;if
 document.getElementById('today-btn').addEventListener('click',()=>{viewYear=_now.getFullYear();viewMonth=_now.getMonth();selectedKey=todayKey;renderCalendar();renderResult();});
 document.getElementById('next-turn-btn').addEventListener('click',()=>{
   const start=new Date(_now.getTime()+86400000);
-  for(let i=0;i<400;i++){const d=new Date(start.getTime()+i*86400000);const k=dateStr(d);const shift=getActiveShift(k);if(shift&&shift.type!=='RD'){viewYear=d.getFullYear();viewMonth=d.getMonth();selectedKey=k;renderCalendar();renderResult();return;}}
+  for(let i=0;i<400;i++){const d=new Date(start.getTime()+i*86400000);const k=dateStr(d);const shift=getActiveShift(k);if(shift&&shift.type!=='RD'&&!shift.pending){viewYear=d.getFullYear();viewMonth=d.getMonth();selectedKey=k;renderCalendar();renderResult();return;}}
 });
 
 function populateLineB(){
@@ -549,8 +606,21 @@ function applyPermLayout(on){
   const toggleRow=document.getElementById('toggle-row');
   const hint=card.querySelector('.save-hint');
   if(on)card.insertBefore(toggleRow,card.firstChild);
-  else card.insertBefore(toggleRow,hint);
+  else card.insertBefore(toggleRow,document.getElementById('pt-toggle-row'));
+  applyPtLayout();
 }
+
+function applyPtLayout(){
+  const permOn=document.getElementById('perm-toggle').checked;
+  document.getElementById('pt-toggle-row').style.display=permOn?'none':'';
+  document.getElementById('pt-rows').classList.toggle('visible',!permOn&&document.getElementById('pt-toggle').checked);
+}
+
+function ptRefresh(){applyPtLayout();selectedKey=todayKey;renderCalendar();renderResult();}
+document.getElementById('pt-toggle').addEventListener('change',function(){localStorage.setItem('partTime',this.checked?'1':'0');ptRefresh();if(this.checked&&!localStorage.getItem('ptHelpSeen')){localStorage.setItem('ptHelpSeen','1');document.getElementById('pt-modal').classList.remove('hidden');}});
+document.getElementById('pt-type-sel').addEventListener('change',function(){localStorage.setItem('ptType',this.value);ptRefresh();});
+document.getElementById('pt-info-btn').addEventListener('click',()=>document.getElementById('pt-modal').classList.remove('hidden'));
+document.getElementById('pt-close').addEventListener('click',()=>document.getElementById('pt-modal').classList.add('hidden'));
 
 linkSel.addEventListener('change',()=>{localStorage.setItem('rosterLink',linkSel.value);populateLines();selectedKey=todayKey;renderCalendar();renderResult();});
 lineSel.addEventListener('change',()=>{localStorage.setItem('rosterLine_'+linkSel.value,lineSel.value);selectedKey=todayKey;renderCalendar();renderResult();});
@@ -574,7 +644,7 @@ function buildShiftsICS(mode){
   const{from,to}=getDateRange();const al=getAL();let events='';
   const calName=mode==='early'?'Roster - Early Shifts':mode==='late'?'Roster - Late Shifts':'Roster - Shifts';
   iterateDates(from,to,(cur,k)=>{
-    const shift=getActiveShift(k);if(!shift||shift.type==='RD')return;
+    const shift=getActiveShift(k);if(!shift||shift.type==='RD'||shift.pending)return;
     const wk=getActiveWkNum(k);const isEarly=wk%2===0;
     if(mode==='early'&&!isEarly)return;if(mode==='late'&&isEarly)return;
     if(shift.type==='SHIFT'){
@@ -628,7 +698,7 @@ SUMMARY:Annual Leave
 END:VEVENT
 `;
       const shift=getActiveShift(k);
-      if(shift&&shift.type==='SHIFT'){const startDt=parseTime(k,shift.start,false);const endH=parseInt(shift.end.split(':')[0]);const startH=parseInt(shift.start.split(':')[0]);const endDt=parseTime(k,shift.end,endH<startH);events+=`BEGIN:VEVENT
+      if(shift&&shift.type==='SHIFT'&&!shift.pending){const startDt=parseTime(k,shift.start,false);const endH=parseInt(shift.end.split(':')[0]);const startH=parseInt(shift.start.split(':')[0]);const endDt=parseTime(k,shift.end,endH<startH);events+=`BEGIN:VEVENT
 UID:${uid('al-shift',k)}
 DTSTART:${isoDateTime(startDt)}
 DTEND:${isoDateTime(endDt)}
@@ -692,6 +762,8 @@ async function init(){
     document.getElementById('perm-toggle').checked=permSaved;
     const permTypeSaved=localStorage.getItem('permType_'+(localStorage.getItem('rosterLink')||'Link 1A'))||'early';
     document.getElementById('perm-type-sel').value=permTypeSaved;
+    document.getElementById('pt-toggle').checked=localStorage.getItem('partTime')==='1';
+    document.getElementById('pt-type-sel').value=localStorage.getItem('ptType')||'early';
     applyPermLayout(permSaved);
     try{populateLineA();}catch(e){console.warn(e);}
     if(!localStorage.getItem('disclaimerSeen')){document.getElementById('disclaimer-modal').classList.remove('hidden');}
